@@ -84,7 +84,7 @@ function TodosPage() {
     if (!isValidTodoTitle(title)) return;
     const newTodo = { id: Date.now(), title, isCompleted: false };
     dispatch({ type: TODO_ACTIONS.ADD_TODO_START, payload: newTodo });
-    // setTodoList((previous) => [newTodo, ...previous]);
+    
     try {
       const response = await fetch("/api/tasks", {
         method: "POST",
