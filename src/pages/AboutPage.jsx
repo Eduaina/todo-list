@@ -4,7 +4,7 @@ function AboutPage() {
       <section className="about-page">
         <h1>About Todo List</h1>
         <p>
-          Todo List is a single-page web app for tracking tasks. Sign in to
+          Todo List is an SPA built with React for tracking tasks. Sign in to
           create, edit, complete, search, sort, and page through your todos.
           Your profile page shows a summary of how many tasks you have, how many
           are active, and how many are completed.
