@@ -40,8 +40,8 @@ function LoginPage() {
   }
 
   return (
-    <div>
-      <h1>Login Page</h1>
+    <div className="login-div">
+      <h5>Login to get started</h5>
 
       <form onSubmit={handleSubmit} className="login-form">
         {authError && <p className="error-message">{authError}</p>}
