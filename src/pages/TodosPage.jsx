@@ -1,0 +1,293 @@
+import { useEffect, useReducer } from "react";
+import TodoList from "../features/Todos/TodoList/TodoList.jsx";
+import TodoForm from "../features/Todos/TodoForm.jsx";
+import { isValidTodoTitle } from "@/utils/todoValidation";
+import SortBy from "@/shared/SortBy.jsx";
+import useDebounce from "@/utils/useDebounce.js";
+import FilterInput from "@/shared/FilterInput.jsx";
+import {
+  TODO_ACTIONS,
+  initialTodoState,
+  todoReducer,
+} from "@/reducers/todoReducer";
+import { useAuth } from "@/contexts/AuthContext.jsx";
+import { useSearchParams } from "react-router";
+import StatusFilter from "../shared/StatusFilter";
+
+function TodosPage() {
+  const { token } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [state, dispatch] = useReducer(todoReducer, initialTodoState);
+  const {
+    todoList,
+    error,
+    isTodoListLoading,
+    sortBy,
+    sortDirection,
+    filterTerm,
+    filterError,
+    dataVersion,
+  } = state;
+
+  const debouncedFilterTerm = useDebounce(filterTerm, 300);
+
+  // Get status filter from URL, default to 'all'
+  const statusFilter = searchParams.get("status") || "all"; // Add this line
+  const pageParam = parseInt(searchParams.get("page") ?? "0", 10);
+  const limitParam = parseInt(searchParams.get("limit") ?? "99", 10);
+  const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
+  const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 99;
+
+  useEffect(() => {
+    async function fetchTodos() {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+        sortBy,
+        sortDirection,
+      });
+      if (debouncedFilterTerm) {
+        params.set("find", debouncedFilterTerm);
+      }
+
+      dispatch({ type: TODO_ACTIONS.FETCH_START });
+
+      try {
+        const response = await fetch(`/api/tasks?${params.toString()}`, {
+          method: "GET",
+          headers: { "X-CSRF-TOKEN": token },
+          credentials: "include",
+        });
+
+        if (response.status === 401) {
+          throw new Error("unauthorized");
+        }
+        if (!response.ok) {
+          throw new Error(`Could not load todos (${response.status})`);
+        }
+        const data = await response.json();
+        dispatch({
+          type: TODO_ACTIONS.FETCH_SUCCESS,
+          payload: { todos: data.tasks },
+        });
+      } catch (err) {
+        const isFilterError =
+          !!debouncedFilterTerm ||
+          sortBy !== "createdAt" ||
+          sortDirection !== "desc";
+        dispatch({
+          type: TODO_ACTIONS.FETCH_ERROR,
+          payload: {
+            isFilterError,
+            message: isFilterError
+              ? `Error filtering/sorting todos: ${err.message}`
+              : `Error fetching todos: ${err.message}`,
+          },
+        });
+      }
+    }
+
+    if (token) {
+      fetchTodos();
+    }
+  }, [token, page, limit, sortBy, sortDirection, debouncedFilterTerm]);
+
+  async function addTodo(title) {
+    if (!isValidTodoTitle(title)) return;
+    const newTodo = { id: Date.now(), title, isCompleted: false };
+    dispatch({ type: TODO_ACTIONS.ADD_TODO_START, payload: newTodo });
+    // setTodoList((previous) => [newTodo, ...previous]);
+    try {
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
+        credentials: "include",
+        body: JSON.stringify({ title, isCompleted: false }),
+      });
+      if (!response.ok) {
+        throw new Error(`Could not add todo (${response.status})`);
+      }
+      const savedTodo = await response.json();
+      dispatch({
+        type: TODO_ACTIONS.ADD_TODO_SUCCESS,
+        payload: {
+          tempId: newTodo.id,
+          savedTodo,
+        },
+      });
+    } catch (error) {
+      dispatch({
+        type: TODO_ACTIONS.ADD_TODO_ERROR,
+        payload: {
+          tempId: newTodo.id,
+          message: error.message,
+        },
+      });
+    }
+  }
+
+  async function updateTodo(editedTodo) {
+    const originalTodo = todoList.find((todo) => todo.id === editedTodo.id);
+    dispatch({
+      type: TODO_ACTIONS.UPDATE_TODO_START,
+      payload: {
+        todo: editedTodo,
+      },
+    });
+
+    try {
+      await saveTodo(editedTodo);
+      dispatch({
+        type: TODO_ACTIONS.UPDATE_TODO_SUCCESS,
+      });
+    } catch (error) {
+      dispatch({
+        type: TODO_ACTIONS.UPDATE_TODO_ERROR,
+        payload: {
+          originalTodo,
+          message: error.message,
+        },
+      });
+    }
+  }
+
+  async function saveTodo(todo) {
+    const response = await fetch(`/api/tasks/${todo.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
+      credentials: "include",
+      body: JSON.stringify({
+        title: todo.title,
+        isCompleted: todo.isCompleted,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error(`Could not save todo ${response.status}`);
+    }
+  }
+
+  async function completeTodo(id) {
+    const originalTodo = todoList.find((todo) => todo.id === id);
+    const todo = { ...originalTodo, isCompleted: true };
+    dispatch({ type: TODO_ACTIONS.COMPLETE_TODO_START, payload: { todo } });
+    try {
+      await saveTodo(todo);
+      dispatch({ type: TODO_ACTIONS.COMPLETE_TODO_SUCCESS });
+    } catch (error) {
+      dispatch({
+        type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
+        payload: { originalTodo, message: error.message },
+      });
+    }
+  }
+  const handleFilterChange = (newTerm) => {
+    dispatch({
+      type: TODO_ACTIONS.SET_FILTER,
+      payload: {
+        filterTerm: newTerm,
+      },
+    });
+  };
+
+  function handleClearError() {
+    dispatch({
+      type: TODO_ACTIONS.CLEAR_ERROR,
+    });
+  }
+
+  function handleResetFilters() {
+    dispatch({
+      type: TODO_ACTIONS.RESET_FILTERS,
+    });
+  }
+
+  function handleClearFilterError() {
+    dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR });
+  }
+  function handleSortByChange(newSortBy) {
+    dispatch({
+      type: TODO_ACTIONS.SET_SORT,
+      payload: {
+        sortBy: newSortBy,
+        sortDirection,
+      },
+    });
+  }
+
+  function handleSortDirectionChange(newSortDirection) {
+    dispatch({
+      type: TODO_ACTIONS.SET_SORT,
+      payload: {
+        sortBy,
+        sortDirection: newSortDirection,
+      },
+    });
+  }
+
+  const handlePageChange = (nextPage) => {
+    const safePage = Math.max(0, nextPage);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("page", String(safePage));
+    nextParams.set("limit", String(limit));
+    setSearchParams(nextParams);
+  };
+
+  return (
+    <div>
+      {error && (
+        <div className="error-message">
+          <p>{error}</p>
+          <button onClick={handleClearError}>Clear Error</button>
+        </div>
+      )}
+      {filterError && (
+        <div>
+          <p>{filterError}</p>
+          <button type="button" onClick={handleResetFilters}>
+            Reset Filters
+          </button>
+          <button type="button" onClick={handleClearFilterError}>
+            Clear Filter Error
+          </button>
+        </div>
+      )}
+      {isTodoListLoading && <p>Loading todos…</p>}
+
+      <SortBy
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+        onSortByChange={handleSortByChange}
+        onSortDirectionChange={handleSortDirectionChange}
+      />
+      <StatusFilter />
+      <FilterInput
+        filterTerm={filterTerm}
+        onFilterChange={handleFilterChange}
+      />
+      <TodoForm onAddTodo={addTodo} />
+      <TodoList
+        todoList={todoList}
+        onCompleteTodo={completeTodo}
+        onUpdateTodo={updateTodo}
+        dataVersion={dataVersion}
+        statusFilter={statusFilter}
+      />
+
+      <div>
+        <button
+          type="button"
+          onClick={() => handlePageChange(page - 1)}
+          disabled={page === 0}
+        >
+          Previous
+        </button>
+        <span>Page {page + 1}</span>
+        <button type="button" onClick={() => handlePageChange(page + 1)}>
+          Next
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default TodosPage;
