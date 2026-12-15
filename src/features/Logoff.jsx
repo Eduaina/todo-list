@@ -20,9 +20,8 @@ function Logoff() {
         setError(result.error);
         setIsLoggingOff(false);
       }
-    } catch (error) {
+    } catch {
       setError("Something went wrong during logging off. Please try again.");
-      console.error(error.message);
       setIsLoggingOff(false);
     }
   }

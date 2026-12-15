@@ -38,7 +38,7 @@ function TodosPage() {
   const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
   const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 10;
 
-  useEffect(() => {
+    useEffect(() => {
     async function fetchTodos() {
       const params = new URLSearchParams({
         page: String(page),
@@ -61,6 +61,10 @@ function TodosPage() {
 
         if (response.status === 401) {
           throw new Error("unauthorized");
+        }
+        if (response.status === 404) {
+          dispatch({ type: TODO_ACTIONS.FETCH_SUCCESS, payload: { todos: [] } });
+          return;
         }
         if (!response.ok) {
           throw new Error(`Could not load todos (${response.status})`);
@@ -303,6 +307,7 @@ function TodosPage() {
             onDeleteTodo={deleteTodo}
             dataVersion={dataVersion}
             statusFilter={statusFilter}
+            searchTerm={debouncedFilterTerm}
           />
 
           <div className="pagination">
