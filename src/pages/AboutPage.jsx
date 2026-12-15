@@ -4,22 +4,20 @@ function AboutPage() {
       <section className="about-page">
         <h1>About Todo List</h1>
         <p>
-          Todo List is an SPA built with React for tracking tasks. Sign in to
-          create, edit, complete, search, sort, and page through your todos.
-          Your profile page shows a summary of how many tasks you have, how many
-          are active, and how many are completed.
+          Todo List is a simple and intuitive task management application designed to help you stay organized and keep track of your daily activities.
+          Sign in to create, edit, complete, search, sort, delete, and paginate through your tasks. 
+          Visit your profile to view a summary of your tasks, including active and completed tasks.
         </p>
 
         <h2>Features</h2>
         <ul>
-          <li>Add new todos and edit their titles in place.</li>
-          <li>Mark todos as completed and filter the list by status.</li>
-          <li>Search todos by text and sort them by title or creation date.</li>
-          <li>Page through long lists with adjustable page sizes.</li>
-          <li>View task statistics on your profile.</li>
-          <li>
-            Log in and out, with a redirect back to the page you asked for.
-          </li>
+          <li>Log in and log off with a session cookie and CSRF token</li>
+          <li>Add new todos and edit their titles in place by clicking on them, complete, uncomplete and delete todos.</li>
+          <li>Mark todos as completed and Unmark as well, filter the list by status.</li>
+          <li>Search todos by title, sort by title or date created, and filter by all, active or completed</li>
+          <li>Page through todos 10 at a time with adjustable page sizes</li>
+          <li>Profile page with total, active and completed counts</li>
+          <li>Log in and out, with a redirect back to the page you asked for</li>
         </ul>
 
         <h2>Technologies</h2>

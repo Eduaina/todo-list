@@ -5,8 +5,9 @@ function TodoList({
   todoList,
   onCompleteTodo,
   onUpdateTodo,
+  onDeleteTodo,
   dataVersion,
-  statusFilter, 
+  statusFilter,
 }) {
   const filteredTodoList = useMemo(() => {
     let filteredTodos;
@@ -51,6 +52,7 @@ function TodoList({
           todo={todo}
           onCompleteTodo={onCompleteTodo}
           onUpdateTodo={onUpdateTodo}
+          onDeleteTodo={onDeleteTodo}
         />
       ))}
     </ul>

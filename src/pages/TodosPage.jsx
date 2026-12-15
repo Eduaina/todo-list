@@ -34,9 +34,9 @@ function TodosPage() {
   // Get status filter from URL, default to 'all'
   const statusFilter = searchParams.get("status") || "all";
   const pageParam = parseInt(searchParams.get("page") ?? "0", 10);
-  const limitParam = parseInt(searchParams.get("limit") ?? "99", 10);
+  const limitParam = parseInt(searchParams.get("limit") ?? "10", 10);
   const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
-  const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 99;
+  const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 10;
 
   useEffect(() => {
     async function fetchTodos() {
@@ -167,7 +167,7 @@ function TodosPage() {
 
   async function completeTodo(id) {
     const originalTodo = todoList.find((todo) => todo.id === id);
-    const todo = { ...originalTodo, isCompleted: true };
+    const todo = { ...originalTodo, isCompleted: !originalTodo.isCompleted };
     dispatch({ type: TODO_ACTIONS.COMPLETE_TODO_START, payload: { todo } });
     try {
       await saveTodo(todo);
@@ -179,6 +179,29 @@ function TodosPage() {
       });
     }
   }
+
+  async function deleteTodo(id) {
+    const index = todoList.findIndex((todo) => todo.id === id);
+    const originalTodo = todoList[index];
+    dispatch({ type: TODO_ACTIONS.DELETE_TODO_START, payload: { id } });
+    try {
+      const response = await fetch(`/api/tasks/${id}`, {
+        method: "DELETE",
+        headers: { "X-CSRF-TOKEN": token },
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(`Could not delete todo (${response.status})`);
+      }
+      dispatch({ type: TODO_ACTIONS.DELETE_TODO_SUCCESS });
+    } catch (error) {
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_ERROR,
+        payload: { originalTodo, index, message: error.message },
+      });
+    }
+  }
+
   const handleFilterChange = (newTerm) => {
     dispatch({
       type: TODO_ACTIONS.SET_FILTER,
@@ -254,40 +277,52 @@ function TodosPage() {
         <p className="loading-message">Loading todos…</p>
       )}
 
-      <div className="todo-controls">
-        <SortBy
-          sortBy={sortBy}
-          sortDirection={sortDirection}
-          onSortByChange={handleSortByChange}
-          onSortDirectionChange={handleSortDirectionChange}
-        />
-        <StatusFilter />
-        <FilterInput
-          filterTerm={filterTerm}
-          onFilterChange={handleFilterChange}
-        />
-      </div>
-      <TodoForm onAddTodo={addTodo} />
-      <TodoList
-        todoList={todoList}
-        onCompleteTodo={completeTodo}
-        onUpdateTodo={updateTodo}
-        dataVersion={dataVersion}
-        statusFilter={statusFilter}
-      />
+      <div className="todos-layout">
+        <aside className="todo-sidebar">
+          <SortBy
+            sortBy={sortBy}
+            sortDirection={sortDirection}
+            onSortByChange={handleSortByChange}
+            onSortDirectionChange={handleSortDirectionChange}
+          />
+          <StatusFilter />
+        </aside>
 
-      <div className="pagination">
-        <button
-          type="button"
-          onClick={() => handlePageChange(page - 1)}
-          disabled={page === 0}
-        >
-          Previous
-        </button>
-        <span>Page {page + 1}</span>
-        <button type="button" onClick={() => handlePageChange(page + 1)}>
-          Next
-        </button>
+        <div className="todo-main">
+          <div className="search-box">
+            <FilterInput
+              filterTerm={filterTerm}
+              onFilterChange={handleFilterChange}
+            />
+          </div>
+          <TodoForm onAddTodo={addTodo} />
+          <TodoList
+            todoList={todoList.slice(0, limit)}
+            onCompleteTodo={completeTodo}
+            onUpdateTodo={updateTodo}
+            onDeleteTodo={deleteTodo}
+            dataVersion={dataVersion}
+            statusFilter={statusFilter}
+          />
+
+          <div className="pagination">
+            <button
+              type="button"
+              onClick={() => handlePageChange(page - 1)}
+              disabled={page === 0}
+            >
+              Previous
+            </button>
+            <span>Page {page + 1}</span>
+            <button
+              type="button"
+              onClick={() => handlePageChange(page + 1)}
+              disabled={todoList.length < limit}
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

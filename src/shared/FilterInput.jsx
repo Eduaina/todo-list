@@ -7,6 +7,7 @@ function FilterInput({ filterTerm, onFilterChange }) {
         type="text"
         value={filterTerm}
         placeholder="Search by title..."
+        maxLength={100}
         onChange={(e) => onFilterChange(e.target.value)}
       ></input>
     </div>

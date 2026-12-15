@@ -17,7 +17,7 @@ function StatusFilter() {
     // Reset pagination when filter changes
     nextParams.set('page', '0');
     if (!nextParams.get('limit')) {
-      nextParams.set('limit', '99');
+      nextParams.set('limit', '10');
     }
 
     setSearchParams(nextParams);

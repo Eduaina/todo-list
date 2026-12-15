@@ -5,7 +5,7 @@ function NotFoundPage() {
   return (
     <section className="not-found-page">
       <h2>404: Not Found</h2>
-      <p>No route matches {pathname}</p>
+      <p>Page not found {pathname}</p>
       <Link to="/todos">Go to Todos</Link>
     </section>
   );
