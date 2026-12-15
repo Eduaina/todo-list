@@ -36,13 +36,13 @@ export function AuthProvider({ children }) {
         // Failure: Return error
         return {
           success: false,
-          error: `Authentication failed: ${data?.message}`,
+          error: "Login failed. Check your email and password and try again.",
         };
       }
-    } catch (error) {
+    } catch {
       return {
         success: false,
-        error: `Network error during login: ${error.message}`,
+        error: "Could not reach the server. Please try again.",
       };
     }
   };
@@ -74,7 +74,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Context value object
+  
   const value = {
     email,
     token,

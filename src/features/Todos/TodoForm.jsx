@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import TextInputWithLabel from "../../shared/TextInputWithLabel";
-import {isValidTodoTitle} from '../../utils/todoValidation'
+import { isValidTodoTitle, MAX_TODO_LENGTH } from "../../utils/todoValidation";
 
 function TodoForm({ onAddTodo }) {
   const [workingTodoTitle, setWorkingTodoTitle] = useState("");
@@ -14,13 +14,14 @@ function TodoForm({ onAddTodo }) {
   };
 
   return (
-    <form onSubmit={handleAddTodo}>
+    <form onSubmit={handleAddTodo} className="todo-form">
       <TextInputWithLabel
         elementId="todoTitle"
         labelText="Todo"
         onChange={(event) => setWorkingTodoTitle(event.target.value)}
         ref={inputRef}
         value={workingTodoTitle}
+        maxLength={MAX_TODO_LENGTH}
       />
 
       <button type="submit" disabled={!isValidTodoTitle(workingTodoTitle)}>

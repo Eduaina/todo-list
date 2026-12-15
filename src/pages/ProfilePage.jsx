@@ -51,7 +51,7 @@ function ProfilePage() {
   }, [token]);
 
   return (
-    <div>
+    <div className="profile-page">
       <h1>Profile page</h1>
 
       <section>

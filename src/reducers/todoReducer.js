@@ -19,6 +19,11 @@ export const TODO_ACTIONS = {
   UPDATE_TODO_SUCCESS: "UPDATE_TODO_SUCCESS",
   UPDATE_TODO_ERROR: "UPDATE_TODO_ERROR",
 
+  // Delete todo operations
+  DELETE_TODO_START: "DELETE_TODO_START",
+  DELETE_TODO_SUCCESS: "DELETE_TODO_SUCCESS",
+  DELETE_TODO_ERROR: "DELETE_TODO_ERROR",
+
   SET_SORT: "SET_SORT",
   SET_FILTER: "SET_FILTER",
   CLEAR_ERROR: "CLEAR_ERROR",
@@ -135,6 +140,25 @@ export function todoReducer(state, action) {
           action.payload.originalTodo,
         ),
       };
+
+    // Delete todo operations
+    case TODO_ACTIONS.DELETE_TODO_START:
+      return {
+        ...state,
+        error: "",
+        todoList: state.todoList.filter((todo) => todo.id !== action.payload.id),
+      };
+    case TODO_ACTIONS.DELETE_TODO_SUCCESS:
+      return { ...state, dataVersion: state.dataVersion + 1 };
+    case TODO_ACTIONS.DELETE_TODO_ERROR: {
+      const restoredList = [...state.todoList];
+      restoredList.splice(action.payload.index, 0, action.payload.originalTodo);
+      return {
+        ...state,
+        error: action.payload.message,
+        todoList: restoredList,
+      };
+    }
 
     case TODO_ACTIONS.SET_SORT:
       return {

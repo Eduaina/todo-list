@@ -20,7 +20,6 @@ function LoginPage() {
     }
   }, [isAuthenticated, navigate, from]);
 
-  // Handle login form submission
   async function handleSubmit(e) {
     e.preventDefault();
     setIsLoggingOn(true);
@@ -31,7 +30,7 @@ function LoginPage() {
         setAuthError(result.error || "Login failed. Please try again.");
         setIsLoggingOn(false);
       }
-      // on success - the useEffect handles redirects
+      // on success - useEffect handles redirects
     } catch (error) {
       setAuthError("Something went wrong while logging in. Please try again.");
       console.error(error.message);
@@ -40,14 +39,16 @@ function LoginPage() {
   }
 
   return (
-    <div>
-      <h1>Login Page</h1>
+    <div className="login-div">
+      <h5>Login to get started</h5>
 
       <form onSubmit={handleSubmit} className="login-form">
         {authError && <p className="error-message">{authError}</p>}
         <label htmlFor="email">email</label>
         <input
           id="email"
+          type="email"
+          maxLength={254}
           value={email}
           required
           onChange={(event) => setEmail(event.target.value)}
@@ -57,6 +58,7 @@ function LoginPage() {
           id="password"
           value={password}
           type="password"
+          maxLength={128}
           required
           onChange={(event) => setPassword(event.target.value)}
         ></input>

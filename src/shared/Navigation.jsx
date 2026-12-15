@@ -3,7 +3,7 @@ import { useAuth } from "./../contexts/AuthContext";
 
 function linkStyle({ isActive }) {
   return isActive
-    ? { fontWeight: "bold", textDecoration: "underline", color: "green" }
+    ? { fontWeight: "bold", textDecoration: "underline", color: "#ffd700" }
     : undefined;
 }
 

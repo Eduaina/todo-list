@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router"; 
+import { useNavigate } from "react-router";
 import { useAuth } from "./../contexts/AuthContext";
 
 function Logoff() {
@@ -28,14 +28,14 @@ function Logoff() {
   }
 
   return (
-    <div>
+    <div className="logoff-page">
       <h1>Log off</h1>
-      <p>Are you shure you want to log off?</p>
+      <p>Are you sure you want to log off?</p>
 
       {error && <p role="alert">{error}</p>}
 
       <button onClick={handleLogoff} disabled={isLoggingOff}>
-        {isLoggingOff ? "Logging of ..." : "Log off"}
+        {isLoggingOff ? "Logging off ..." : "Log off"}
       </button>
     </div>
   );
