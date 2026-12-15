@@ -32,7 +32,7 @@ function TodosPage() {
   const debouncedFilterTerm = useDebounce(filterTerm, 300);
 
   // Get status filter from URL, default to 'all'
-  const statusFilter = searchParams.get("status") || "all"; // Add this line
+  const statusFilter = searchParams.get("status") || "all";
   const pageParam = parseInt(searchParams.get("page") ?? "0", 10);
   const limitParam = parseInt(searchParams.get("limit") ?? "99", 10);
   const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
@@ -96,7 +96,6 @@ function TodosPage() {
     if (!isValidTodoTitle(title)) return;
     const newTodo = { id: Date.now(), title, isCompleted: false };
     dispatch({ type: TODO_ACTIONS.ADD_TODO_START, payload: newTodo });
-    // setTodoList((previous) => [newTodo, ...previous]);
     try {
       const response = await fetch("/api/tasks", {
         method: "POST",
@@ -233,15 +232,15 @@ function TodosPage() {
   };
 
   return (
-    <div>
+    <div className="todos-page">
       {error && (
-        <div className="error-message">
+        <div className="error-message error-box">
           <p>{error}</p>
           <button onClick={handleClearError}>Clear Error</button>
         </div>
       )}
       {filterError && (
-        <div>
+        <div className="error-message error-box">
           <p>{filterError}</p>
           <button type="button" onClick={handleResetFilters}>
             Reset Filters
@@ -251,19 +250,23 @@ function TodosPage() {
           </button>
         </div>
       )}
-      {isTodoListLoading && <p>Loading todos…</p>}
+      {isTodoListLoading && (
+        <p className="loading-message">Loading todos…</p>
+      )}
 
-      <SortBy
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        onSortByChange={handleSortByChange}
-        onSortDirectionChange={handleSortDirectionChange}
-      />
-      <StatusFilter />
-      <FilterInput
-        filterTerm={filterTerm}
-        onFilterChange={handleFilterChange}
-      />
+      <div className="todo-controls">
+        <SortBy
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSortByChange={handleSortByChange}
+          onSortDirectionChange={handleSortDirectionChange}
+        />
+        <StatusFilter />
+        <FilterInput
+          filterTerm={filterTerm}
+          onFilterChange={handleFilterChange}
+        />
+      </div>
       <TodoForm onAddTodo={addTodo} />
       <TodoList
         todoList={todoList}
@@ -273,7 +276,7 @@ function TodosPage() {
         statusFilter={statusFilter}
       />
 
-      <div>
+      <div className="pagination">
         <button
           type="button"
           onClick={() => handlePageChange(page - 1)}

@@ -5,7 +5,7 @@ function SortBy({
   onSortDirectionChange,
 }) {
   return (
-    <div>
+    <div className="sort-by">
       <div>
         <label htmlFor="sortBy"> Sort By</label>
         <select

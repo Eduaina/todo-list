@@ -14,7 +14,7 @@ function TodoForm({ onAddTodo }) {
   };
 
   return (
-    <form onSubmit={handleAddTodo}>
+    <form onSubmit={handleAddTodo} className="todo-form">
       <TextInputWithLabel
         elementId="todoTitle"
         labelText="Todo"

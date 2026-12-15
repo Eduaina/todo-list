@@ -25,7 +25,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   }
 
   return (
-    <li>
+    <li className="todo-item">
       <form onSubmit={handleUpdate}>
         {isEditing ? (
           <>
@@ -33,7 +33,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               value={workingTitle}
               onChange={handleEdit}
             />
-            <button type="button" onClick={cancelEdit}>
+            <button type="button" className="cancel-button" onClick={cancelEdit}>
               Cancel
             </button>
             <button
@@ -56,6 +56,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               />
             </label>
             <span
+              className={todo.isCompleted ? "todo-title completed" : "todo-title"}
               role="button"
               tabIndex={0}
               onClick={startEditing}
