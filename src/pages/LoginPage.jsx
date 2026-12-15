@@ -20,6 +20,7 @@ function LoginPage() {
     }
   }, [isAuthenticated, navigate, from]);
 
+  // Handle login form submission
   async function handleSubmit(e) {
     e.preventDefault();
     setIsLoggingOn(true);
@@ -30,10 +31,9 @@ function LoginPage() {
         setAuthError(result.error || "Login failed. Please try again.");
         setIsLoggingOn(false);
       }
-      // on success - useEffect handles redirects
-    } catch (error) {
+      // on success - the useEffect handles redirects
+    } catch {
       setAuthError("Something went wrong while logging in. Please try again.");
-      console.error(error.message);
       setIsLoggingOn(false);
     }
   }

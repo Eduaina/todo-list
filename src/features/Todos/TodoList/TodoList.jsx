@@ -8,6 +8,7 @@ function TodoList({
   onDeleteTodo,
   dataVersion,
   statusFilter,
+  searchTerm,
 }) {
   const filteredTodoList = useMemo(() => {
     let filteredTodos;
@@ -31,6 +32,9 @@ function TodoList({
   }, [todoList, dataVersion, statusFilter]);
 
   const getEmptyMessage = () => {
+    if (searchTerm) {
+      return `No todos match "${searchTerm}". Try a different keyword.`;
+    }
     switch (statusFilter) {
       case "completed":
         return "No completed todos yet. Complete some tasks to see them here.";
