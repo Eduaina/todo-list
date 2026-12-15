@@ -6,7 +6,7 @@ Built for the Code the Dream **React v4** course.
 
 ## Live Demo
 
-Demo: [Todo-list](https://todo-list-xi-blue-78.vercel.app/todos)
+Demo: [Todo-list](https://todo-list-xi-blue-78.vercel.app)
 
 ## Screenshots
 
